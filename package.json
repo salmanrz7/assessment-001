@@ -15,6 +15,7 @@
     "db:setup": "npm run db:migrate && npm run db:seed",
     "test": "npm run test:e2e",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand --forceExit",
+    "test:e2e:report": "jest --config ./test/jest-e2e.json --runInBand --forceExit --verbose",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

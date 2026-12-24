@@ -1,5 +1,10 @@
 import { Client } from 'pg';
 import * as dotenv from 'dotenv';
+import {
+  assertSafeDatabaseName,
+  assertSafeForDestructiveReset,
+  TEST_DATABASE_NAME,
+} from '../src/database/assert-safe-database';
 
 dotenv.config({ quiet: true });
 
@@ -13,26 +18,31 @@ function adminUrl(databaseUrl: string): string {
   return url.toString();
 }
 
-function databaseName(databaseUrl: string): string {
-  return new URL(databaseUrl).pathname.replace(/^\//, '');
-}
-
 export default async function globalSetup(): Promise<void> {
   process.env.NODE_ENV = 'test';
   process.env.JWT_SECRET =
     process.env.JWT_SECRET ?? 'test-jwt-secret-value-32chars';
+  process.env.TEST_DATABASE_URL = TEST_DATABASE_URL;
   process.env.DATABASE_URL = TEST_DATABASE_URL;
 
-  const dbName = databaseName(TEST_DATABASE_URL);
+  const target = assertSafeForDestructiveReset(TEST_DATABASE_URL, {
+    requireTestDatabase: true,
+  });
+  assertSafeDatabaseName(target.database);
+
+  if (target.database !== TEST_DATABASE_NAME) {
+    throw new Error(`Tests must use ${TEST_DATABASE_NAME}`);
+  }
+
   const admin = new Client({ connectionString: adminUrl(TEST_DATABASE_URL) });
   await admin.connect();
   try {
     const existing = await admin.query(
       'SELECT 1 FROM pg_database WHERE datname = $1',
-      [dbName],
+      [target.database],
     );
     if (existing.rowCount === 0) {
-      await admin.query(`CREATE DATABASE ${dbName}`);
+      await admin.query(`CREATE DATABASE ${target.database}`);
     }
   } finally {
     await admin.end();

@@ -3,10 +3,15 @@ import * as dotenv from 'dotenv';
 dotenv.config({ quiet: true });
 import * as bcrypt from 'bcrypt';
 import { AppDataSource } from './data-source';
+import { assertSafeForDestructiveReset } from './assert-safe-database';
 import { SEED_PASSWORD, SEED_USERS } from './seed-data';
 import { UserRole } from '../common/enums';
 
 export async function seedDatabase(): Promise<void> {
+  assertSafeForDestructiveReset(process.env.DATABASE_URL, {
+    requireTestDatabase: process.env.NODE_ENV === 'test',
+  });
+
   const passwordHash = await bcrypt.hash(SEED_PASSWORD, 10);
 
   await AppDataSource.transaction(async (manager) => {
@@ -37,6 +42,7 @@ export async function seedDatabase(): Promise<void> {
 }
 
 async function run(): Promise<void> {
+  assertSafeForDestructiveReset(process.env.DATABASE_URL);
   await AppDataSource.initialize();
   try {
     await seedDatabase();

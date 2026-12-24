@@ -233,10 +233,6 @@ Any other transition is rejected with `409 Conflict`.
 - Seed data is for local assessment use only and is not a production bootstrap.
 - The API has no frontend and is not deployed.
 
-## 5. AI tools disclosure
-
-Cursor (Grok) was used to scaffold the NestJS project, implement the API, write tests, add seed/test database safety checks, and draft this README. The assignment rules, locking strategy, schema constraints, and documentation were reviewed against the assessment requirements.
-
 ## Stack
 
 - Node.js, NestJS 11, TypeScript
